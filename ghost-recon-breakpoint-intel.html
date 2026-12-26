@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ghost Recon Breakpoint - Intel Raid</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b100d;
+      --panel: #131a16;
+      --panel-2: #172119;
+      --border: #304138;
+      --text: #edf3ee;
+      --muted: #aab6ae;
+      --normal: #35a46b;
+      --critical: #c94b45;
+      --accent: #cfaa5a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        linear-gradient(rgba(9, 14, 11, .94), rgba(9, 14, 11, .98)),
+        repeating-linear-gradient(135deg, #172119 0, #172119 18px, #111712 18px, #111712 36px);
+    }
+
+    .shell { width: min(1180px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 48px; }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      padding: 16px 18px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(19, 26, 22, .96);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, .22);
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--accent);
+      border-radius: 50%;
+      color: var(--accent);
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    h1 { margin: 0; font-size: clamp(20px, 3vw, 28px); letter-spacing: .4px; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(19, 26, 22, .92);
+    }
+
+    .control { display: grid; gap: 5px; }
+    .control label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .8px; }
+
+    input, select, button {
+      min-height: 40px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #0d130f;
+      color: var(--text);
+      font: inherit;
+    }
+
+    input, select { padding: 8px 10px; }
+    button { padding: 8px 13px; cursor: pointer; transition: border-color .15s, background .15s, transform .15s; }
+    button:hover { border-color: var(--accent); background: #1b261f; }
+    button:active { transform: translateY(1px); }
+
+    .today-button { margin-left: auto; }
+
+    .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+
+    .card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--panel);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, .18);
+    }
+
+    .card.normal { border-top: 3px solid var(--normal); }
+    .card.critical { border-top: 3px solid var(--critical); }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 16px;
+      background: var(--panel-2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .badge {
+      flex: none;
+      padding: 5px 8px;
+      border: 1px solid currentColor;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+    .normal .badge { color: #73c99a; }
+    .critical .badge { color: #e48a85; }
+
+    .modifier {
+      margin: 14px 14px 0;
+      padding: 12px;
+      border-left: 3px solid var(--critical);
+      background: rgba(201, 75, 69, .08);
+      line-height: 1.55;
+    }
+
+    .fields { display: grid; gap: 10px; padding: 14px; }
+
+    .field {
+      border: 1px solid #29372f;
+      border-radius: 6px;
+      background: rgba(11, 16, 13, .72);
+      padding: 12px;
+      line-height: 1.55;
+    }
+
+    .field h3 { margin: 0 0 7px; color: var(--accent); font-size: 15px; }
+    .field p { margin: 0; }
+    .field-content p { margin: 0 0 8px; }
+    .field-content p:last-child { margin-bottom: 0; }
+    .field-content ol,
+    .field-content ul { margin: 6px 0 8px; padding-left: 22px; }
+    .field-content li { margin: 3px 0; }
+    .field-content li > ul { margin-top: 6px; }
+    .field-content em { color: var(--muted); }
+    .field-content strong { color: #fff5d6; }
+
+    a { color: #82b8d3; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+    a:hover { color: #b1d7e8; }
+
+    .empty {
+      margin-top: 18px;
+      padding: 24px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel);
+      color: var(--muted);
+      text-align: center;
+    }
+
+    [hidden] { display: none !important; }
+
+    @media (max-width: 820px) {
+      .shell { width: min(100% - 20px, 1180px); }
+      header { align-items: flex-start; }
+      .cards { grid-template-columns: 1fr; }
+      .today-button { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand">
+        <div class="brand-mark">GRB</div>
+        <h1 id="pageTitle">Ghost Recon Breakpoint - Intel Raid</h1>
+      </div>
+    </header>
+
+    <section class="toolbar" aria-label="Navigation des dates">
+      <button id="previousWeek" type="button">← Semaine précédente</button>
+      <div class="control">
+        <label for="dateInput" id="dateLabel">Date</label>
+        <input id="dateInput" type="date" min="2019-11-19">
+      </div>
+      <button id="nextWeek" type="button">Semaine suivante →</button>
+      <button id="todayButton" class="today-button" type="button">Aujourd'hui</button>
+    </section>
+
+    <div id="emptyMessage" class="empty" hidden></div>
+
+    <section id="cards" class="cards">
+      <article class="card normal">
+        <header class="card-header">
+          <span class="badge">Normal</span>
+        </header>
+        <div id="normalFields" class="fields"></div>
+      </article>
+
+      <article class="card critical">
+        <header class="card-header">
+          <span class="badge">Critique</span>
+        </header>
+        <div id="modifier" class="modifier"></div>
+        <div id="criticalFields" class="fields"></div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const DATA = {"0":[{"name":"Secteur 1 - Baal","value":"*BlackBoxes : Antenne parabolique, Héliport*\n1. Récupérez un intel [au bateau naufragé](https://i79.servimg.com/u/f79/20/56/36/08/battea10.jpg)\n2. Activez le noeud [à l'héliport](https://i79.servimg.com/u/f79/20/56/36/08/helipo10.jpg)\n3. Combattez le **[Baal](https://i79.servimg.com/u/f79/20/56/36/08/ghost-10.jpg)**"},{"name":"Secteur 2 - Gargoyle & Quantique","value":"*BlackBoxes : Camp Salamender, Vestiges de base balistique*\n1. Activez simultanément :\n- 2 noeuds [au sanctuaire oublié](https://i79.servimg.com/u/f79/20/56/36/08/sanctu10.jpg)\n- 2 noeuds [à la zone d'essais](https://i79.servimg.com/u/f79/20/56/36/08/zone_d10.jpg)\n2. Combattez le **[Gargoyle](https://i79.servimg.com/u/f79/20/56/36/08/gargoy10.jpg)**\n3. Piratez et défendez le noeud au sous-sol [des vestiges de base balistique](https://i79.servimg.com/u/f79/20/56/36/08/vestig10.jpg)\n4. Combattez le **[Quantique](https://i79.servimg.com/u/f79/20/56/36/08/quanti10.jpg)**","inline":false},{"name":"Secteur 3 - Cerberus","value":"*BlackBoxes : Atelier de prototypes, Mine de Scandium*\n1. (*Facultatif*) Récupérez 2 intels [au camp Red Phoenix](https://i79.servimg.com/u/f79/20/56/36/08/camp_r11.jpg)\n2. (*Facultatif*) Récupérez un intel [à la mine de scandium](https://i79.servimg.com/u/f79/20/56/36/08/mine_s10.jpg)\n3. (*Facultatif*) Récupérez 2 intels [à l'atelier de prototypes](https://i79.servimg.com/u/f79/20/56/36/08/atelie10.jpg) \n4. Activez 4 noeuds simultanément [au conduit de lave](https://i79.servimg.com/u/f79/20/56/36/08/condui10.jpg)(Entrez sur le conduit de lave avec le parachute ou sautez par dessus la porte ou ouvrez-la en faisant les étapes *facultatives* précédentes)\n2. Combattez le **[Cerberus](https://i79.servimg.com/u/f79/20/56/36/08/cerber10.jpg)**","inline":false}],"1":[{"name":"Secteur 1 - Baal","value":"*BlackBoxes : Pipeline chimique, Antenne parabolique*\n1. Récupérez un intel [à la cabane du pêcheur](https://i79.servimg.com/u/f79/20/56/36/08/cabane10.jpg)\n2. Activez le noeud [au pipeline chimique](https://i79.servimg.com/u/f79/20/56/36/08/pipeli10.jpg)\n3. Combattez le **[Baal](https://i79.servimg.com/u/f79/20/56/36/08/ghost-10.jpg)**"},{"name":"Secteur 2 - Gargoyle & Quantique","value":"*BlackBoxes : Camp Salamender, Vestiges de base balistique*\n1. Activez simultanément :\n- 2 noeuds [au sanctuaire oublié](https://i79.servimg.com/u/f79/20/56/36/08/sanctu10.jpg)\n- 2 noeuds [à la zone d'essais](https://i79.servimg.com/u/f79/20/56/36/08/zone_d10.jpg)\n2. Combattez le **[Gargoyle](https://i79.servimg.com/u/f79/20/56/36/08/gargoy10.jpg)**\n3. Piratez et défendez le noeud au sous-sol [des vestiges de base balistique](https://i79.servimg.com/u/f79/20/56/36/08/vestig10.jpg)\n4. Combattez le **[Quantique](https://i79.servimg.com/u/f79/20/56/36/08/quanti10.jpg)**"},{"name":"Secteur 3 - Cerberus","value":"*BlackBoxes : Atelier de prototypes, No Man's Land*\n1. Récupérez 2 intels [au camp Red Phoenix](https://i79.servimg.com/u/f79/20/56/36/08/camp_r11.jpg)\n2. Récupérez 2 intels [à la mine de scandium](https://i79.servimg.com/u/f79/20/56/36/08/mine_s10.jpg) (1 en utilisant le drone dans la cave B2)\n3. Detruisez 3 panneaux [à l'atelier de prototypes](https://i79.servimg.com/u/f79/20/56/36/08/atelie10.jpg)\n4. Activez 4 noeuds simultanément [au No Man's Land](https://i79.servimg.com/u/f79/20/56/36/08/no_man10.jpg)\n5. Combattez le **[Cerberus](https://i79.servimg.com/u/f79/20/56/36/08/cerber10.jpg)**"}],"2":[{"name":"Secteur 1 - Baal","value":"*BlackBoxes : Port ancien, Raffinerie chimique*\n1. Détruisez 4 panneaux [à l'antenne parabolique](https://i79.servimg.com/u/f79/20/56/36/08/antenn10.jpg)\n2. Combattez le **[Baal](https://i79.servimg.com/u/f79/20/56/36/08/ghost-10.jpg)**"},{"name":"Secteur 2 - Gargoyle & Quantique","value":"*BlackBoxes : Camp Phoenix, Zone d'essais*\n1. Récupérez un intel [au camp salamender](https://i79.servimg.com/u/f79/20/56/36/08/camp_s10.jpg)\n2. Detruisez 5 panneaux [au camp phoenix](https://i79.servimg.com/u/f79/20/56/36/08/camp_p10.jpg)\n3. Combattez le **[Gargoyle](https://i79.servimg.com/u/f79/20/56/36/08/gargoy10.jpg)**\n4. Piratez et défendez le noeud [à la zone d'essais](https://i79.servimg.com/u/f79/20/56/36/08/zone_d10.jpg)\n5. Combattez le **[Quantique](https://i79.servimg.com/u/f79/20/56/36/08/quanti10.jpg)**"},{"name":"Secteur 3 - Cerberus","value":"*BlackBoxes : Atelier de prototypes, Mine de Scandium*\n1. (*Facultatif*) Récupérez 2 intels [au camp Red Phoenix](https://i79.servimg.com/u/f79/20/56/36/08/camp_r11.jpg)\n2. (*Facultatif*) Récupérez un intel [à la mine de scandium](https://i79.servimg.com/u/f79/20/56/36/08/mine_s10.jpg)\n3. (*Facultatif*) Récupérez 2 intels [à l'atelier de prototypes](https://i79.servimg.com/u/f79/20/56/36/08/atelie10.jpg) (un sur un drone)\n4. Activez 4 noeuds simultanément [au conduit de lave](https://i79.servimg.com/u/f79/20/56/36/08/condui10.jpg) (Entrez sur le conduit de lave avec le parachute ou sautez par dessus la porte ou ouvrez-la en faisant les étapes *facultatives* précédentes)\n2. Combattez le **[Cerberus](https://i79.servimg.com/u/f79/20/56/36/08/cerber10.jpg)**","inline":false}],"3":[{"name":"Secteur 1 - Baal","value":"*BlackBoxes : Raffinirie chimique*\n1. Piratez et défendez le noeud fumant [à l'héliport](https://i79.servimg.com/u/f79/20/56/36/08/helipo10.jpg)\n2. Combattez le **[Baal](https://i79.servimg.com/u/f79/20/56/36/08/ghost-10.jpg)**"},{"name":"Secteur 2 - Gargoyle & Quantique","value":"*BlackBoxes : Héliport, Camp Phoenix, Vestiges de base balisitque*\n1. Récupérez 2 intels [au camp salamender](https://i79.servimg.com/u/f79/20/56/36/08/camp_s10.jpg)\n2. Interrogez le sniper [au camp phoenix](https://i79.servimg.com/u/f79/20/56/36/08/camp_p10.jpg)\n3. Combattez le **[Gargoyle](https://i79.servimg.com/u/f79/20/56/36/08/gargoy10.jpg)**\n4. Activez 4 noeuds simultanément [aux vestiges de base balistique](https://i79.servimg.com/u/f79/20/56/36/08/vestig10.jpg)\n5. Combattez le **[Quantique](https://i79.servimg.com/u/f79/20/56/36/08/quanti10.jpg)**"},{"name":"Secteur 3 - Cerberus","value":"*BlackBoxes : Atelier de prototypes, No Man's Land*\n1. Récupérez 2 intels [au camp Red Phoenix](https://i79.servimg.com/u/f79/20/56/36/08/camp_r11.jpg)\n2. Récupérez 2 intels [à la mine de scandium](https://i79.servimg.com/u/f79/20/56/36/08/mine_s10.jpg)\n3. Detruisez 3 panneaux [à l'atelier de prototypes](https://i79.servimg.com/u/f79/20/56/36/08/atelie10.jpg)\n4. Activez 4 noeuds simultanément [au No Man's Land](https://i79.servimg.com/u/f79/20/56/36/08/no_man10.jpg)\n5. Combattez le **[Cerberus](https://i79.servimg.com/u/f79/20/56/36/08/cerber10.jpg)**","inline":false}],"4":[{"name":"Secteur 1 - Baal","value":"*BlackBoxes : Port ancien, Raffinerie chimique*\n1. Détruisez 4 panneaux [à l'antenne parabolique](https://i79.servimg.com/u/f79/20/56/36/08/antenn10.jpg)\n2. Combattez le **[Baal](https://i79.servimg.com/u/f79/20/56/36/08/ghost-10.jpg)**"},{"name":"Secteur 2 - Gargoyle & Quantique","value":"*BlackBoxes : Vestiges de base balistique*\n1. Activez simultanément:\n- 2 noeuds [au sanctuaire oublié](https://i79.servimg.com/u/f79/20/56/36/08/sanctu10.jpg)\n- 2 noeuds [à la zone d'essais](https://i79.servimg.com/u/f79/20/56/36/08/zone_d10.jpg)\n2. Combattez le **[Gargoyle](https://i79.servimg.com/u/f79/20/56/36/08/gargoy10.jpg)**\n3. Piratez et défendez un noeud au sous-sol [des vestiges de base balistique](https://i79.servimg.com/u/f79/20/56/36/08/vestig10.jpg)\n4. Combattez le **[Quantique](https://i79.servimg.com/u/f79/20/56/36/08/quanti10.jpg)**"},{"name":"Secteur 3 - Cerberus","value":"*BlackBoxes : Camp Red Phoenix, Conduit de lave*\n1. Récupérez un intel [au camp Red Phoenix](https://i79.servimg.com/u/f79/20/56/36/08/camp_r11.jpg)\n2. Interrogez le soldat sur le silo [à la mine de scandium](https://i79.servimg.com/u/f79/20/56/36/08/mine_s10.jpg)\n4. Piratez et defendez le noeud [au conduit de lave](https://i79.servimg.com/u/f79/20/56/36/08/condui10.jpg)\n5. Combattez le **[Cerberus](https://i79.servimg.com/u/f79/20/56/36/08/cerber10.jpg)**","inline":false}],"5":[{"name":"Secteur 1 - Baal","value":"*BlackBoxes : Héliport*\n1. Activez 4 noeuds simultanément [au port ancien](https://i79.servimg.com/u/f79/20/56/36/08/port_a10.jpg)\n2. Combattez le **[Baal](https://i79.servimg.com/u/f79/20/56/36/08/ghost-10.jpg)**"},{"name":"Secteur 2 - Gargoyle & Quantique","value":"*BlackBoxes : Camp Phoenix, Zone d'essais*\n1. Récupérez un intel [au camp salamender](https://i79.servimg.com/u/f79/20/56/36/08/camp_s10.jpg)\n2. Detruisez 5 panneaux [au camp phoenix](https://i79.servimg.com/u/f79/20/56/36/08/camp_p10.jpg)\n3. Combattez le **[Gargoyle](https://i79.servimg.com/u/f79/20/56/36/08/gargoy10.jpg)**\n4. Piratez et défendez le noeud [à la zone d'essais](https://i79.servimg.com/u/f79/20/56/36/08/zone_d10.jpg)\n5. Combattez le **[Quantique](https://i79.servimg.com/u/f79/20/56/36/08/quanti10.jpg)**"},{"name":"Secteur 3 - Cerberus","value":"*BlackBoxes : Mine de Scandium, Atelier de prototypes*\n1. (*Facultatif*) Récupérez 2 intels [au camp Red Phoenix](https://i79.servimg.com/u/f79/20/56/36/08/camp_r11.jpg)\n2. (*Facultatif*) Détruisez le drone et récupérez l'intel [à l'atelier de prototypes](https://i79.servimg.com/u/f79/20/56/36/08/atelie10.jpg)\n3. Activez 4 noeuds simultanement [au conduit de lave](https://i79.servimg.com/u/f79/20/56/36/08/condui10.jpg)(Entrez sur le conduit de lave avec le parachute ou sautez par dessus la porte ou ouvrez-la en faisant les étapes *facultatives* précédentes)\n5. Combattez le **[Cerberus](https://i79.servimg.com/u/f79/20/56/36/08/cerber10.jpg)**","inline":false}],"6":[{"name":"Secteur 1 - Baal","value":"*BlackBoxes : Antenne parabolique, Pipeline chimique*\n1. Récupérez un intel [à la cabane du pêcheur](https://i79.servimg.com/u/f79/20/56/36/08/cabane10.jpg)\n2. Activez le noeud [au pipeline chimique](https://i79.servimg.com/u/f79/20/56/36/08/pipeli10.jpg)\n2. Combattez le **[Baal](https://i79.servimg.com/u/f79/20/56/36/08/ghost-10.jpg)**"},{"name":"Secteur 2 - Gargoyle & Quantique","value":"*BlackBoxes : Camp Phoenix, Vestiges de base balistique*\n1. Récupérez 2 intels [au camp salamender](https://i79.servimg.com/u/f79/20/56/36/08/camp_s10.jpg)\n2. Interrogez le sniper [au camp phoenix](https://i79.servimg.com/u/f79/20/56/36/08/camp_p10.jpg)\n3. Combattez le **[Gargoyle](https://i79.servimg.com/u/f79/20/56/36/08/gargoy10.jpg)**\n4. Activez 4 noeuds simultanément [aux vestiges de base balistique](https://i79.servimg.com/u/f79/20/56/36/08/vestig10.jpg)\n5. Combattez le **[Quantique](https://i79.servimg.com/u/f79/20/56/36/08/quanti10.jpg)**"},{"name":"Secteur 3 - Cerberus","value":"*BlackBoxes : Mine de Scandium, No Man's Land*\n1. Piratez et défendez le noeud [à la mine de scandium](https://i79.servimg.com/u/f79/20/56/36/08/mine_s10.jpg)\n2. Combattez le **[Cerberus](https://i79.servimg.com/u/f79/20/56/36/08/cerber10.jpg)**","inline":false}],"7":[{"name":"Secteur 1 - Baal","value":"*BlackBoxes : Raffinerie chimique, Héliport*\n1. Piratez et defendez le noeud fumant [à l'héliport](https://i79.servimg.com/u/f79/20/56/36/08/helipo10.jpg)\n2. Combattez le **[Baal](https://i79.servimg.com/u/f79/20/56/36/08/ghost-10.jpg)**"},{"name":"Secteur 2 - Gargoyle & Quantique","value":"*BlackBoxes : Camp salamender, Sanctuaire oublié*\n1. Détruisez 4 panneaux [au camp salamender](https://i79.servimg.com/u/f79/20/56/36/08/camp_s10.jpg) (3 dans le camp et 1 au checkpoint plus haut sur la route)\n2. Récupérez 3 intels [à la zone d'essais](https://i79.servimg.com/u/f79/20/56/36/08/zone_d10.jpg)\n3. Interrogez le fumeur [au sanctuaire oublié](https://i79.servimg.com/u/f79/20/56/36/08/sanctu10.jpg)\n4. Combattez le **[Gargoyle](https://i79.servimg.com/u/f79/20/56/36/08/gargoy10.jpg)**\n5. Combattez le **[Quantique](https://i79.servimg.com/u/f79/20/56/36/08/quanti10.jpg)**"},{"name":"Secteur 3 - Cerberus","value":"*BlackBoxes : Camp Red Phoenix, Conduit de lave*\n1. Récupérez 1 intel [au camp Red Phoenix](https://i79.servimg.com/u/f79/20/56/36/08/camp_r11.jpg)\n2. Interrogez le soldat sur le silot [à la mine de scandium](https://i79.servimg.com/u/f79/20/56/36/08/mine_s10.jpg)\n3. Piratez et défendez le noeud [au conduit de lave](https://i79.servimg.com/u/f79/20/56/36/08/condui10.jpg)\n4. Combattez le **[Cerberus](https://i79.servimg.com/u/f79/20/56/36/08/cerber10.jpg)**","inline":false}],"8":[{"name":"Secteur 1 - Baal","value":"*BlackBoxes : Héliport*\n1. Activez 4 noeuds simultanément [au port ancien](https://i79.servimg.com/u/f79/20/56/36/08/port_a10.jpg)\n2. Combattez le **[Baal](https://i79.servimg.com/u/f79/20/56/36/08/ghost-10.jpg)**"},{"name":"Secteur 2 - Gargoyle & Quantique","value":"*BlackBoxes : Camp Salamender, Camp Phoenix*\n1. Piratez et defendez le noeud [au camp salamender](https://i79.servimg.com/u/f79/20/56/36/08/camp_s10.jpg)\n2. Récupérez 2 intels [au sanctuaire oublié](https://i79.servimg.com/u/f79/20/56/36/08/sanctu10.jpg)\n3. Récupérez 1 intel (Rapport Medical) [aux vestiges de base balistique](https://i79.servimg.com/u/f79/20/56/36/08/vestig10.jpg)\n4. Interrogez le soldat sur le toit [au camp phoenix](https://i79.servimg.com/u/f79/20/56/36/08/camp_p10.jpg)\n5. Combattez le **[Gargoyle](https://i79.servimg.com/u/f79/20/56/36/08/gargoy10.jpg)**\n6. Combattez le **[Quantique](https://i79.servimg.com/u/f79/20/56/36/08/quanti10.jpg)**"},{"name":"Secteur 3 - Cerberus","value":"*BlackBoxes : Aucune*\n1. Combattez le **[Cerberus](https://i79.servimg.com/u/f79/20/56/36/08/cerber10.jpg)**","inline":false}],"9":[{"name":"Secteur 1 - Baal","value":"*BlackBoxes : Antenne parabolique, Héliport*\n1. Récuperez 1 intel [au bateau naufragé](https://i79.servimg.com/u/f79/20/56/36/08/battea10.jpg)\n2. Activez le noeud (en haut de la tour)[à l'héliport](https://i79.servimg.com/u/f79/20/56/36/08/helipo10.jpg)\n3. Combattez le **[Baal](https://i79.servimg.com/u/f79/20/56/36/08/ghost-10.jpg)**"},{"name":"Secteur 2 - Gargoyle & Quantique","value":"*BlackBoxes : Camp salamender, Sanctuaire oublié*\n1. Détruisez 4 panneaux [au camp salamender](https://i79.servimg.com/u/f79/20/56/36/08/camp_s10.jpg) (3 dans le camp et 1 au checkpoint plus haut sur la route)\n2. Récupérez 3 intels [à la zone d'essais](https://i79.servimg.com/u/f79/20/56/36/08/zone_d10.jpg)\n3. Interrogez le fumeur [au sanctuaire oublié](https://i79.servimg.com/u/f79/20/56/36/08/sanctu10.jpg)\n4. Combattez le **[Gargoyle](https://i79.servimg.com/u/f79/20/56/36/08/gargoy10.jpg)**\n5. Combattez le **[Quantique](https://i79.servimg.com/u/f79/20/56/36/08/quanti10.jpg)**"},{"name":"Secteur 3 - Cerberus","value":"*BlackBoxes : Mine de Scandium, No Man's Land*\n1. Récupérez 2 intels [à la mine de scandium](https://i79.servimg.com/u/f79/20/56/36/08/mine_s10.jpg)\n2. Piratez et défendez le noeud [au camp Red Phoenix](https://i79.servimg.com/u/f79/20/56/36/08/camp_r11.jpg)\n3. Détruisez 3 panneaux [au No Man's Land](https://i79.servimg.com/u/f79/20/56/36/08/no_man10.jpg)\n4. Combattez le **[Cerberus](https://i79.servimg.com/u/f79/20/56/36/08/cerber10.jpg)**","inline":false}],"10":[{"name":"Secteur 1 - Baal","value":"*BlackBoxes : Raffinerie chimique, Héliport*\n1. Détruisez 3 panneaux [à la raffinerie chimique](https://i79.servimg.com/u/f79/20/56/36/08/rafine10.jpg)\n2. Combattez le **[Baal](https://i79.servimg.com/u/f79/20/56/36/08/ghost-10.jpg)**"},{"name":"Secteur 2 - Gargoyle & Quantique","value":"*BlackBoxes : Camp Salamender, Vestiges de base balistique*\n1. Récuperez 3 intels [au camp salamender](https://i79.servimg.com/u/f79/20/56/36/08/camp_s10.jpg)\n2. Interrogez les jumeaux roux (un [au camp phoenix](https://i79.servimg.com/u/f79/20/56/36/08/camp_p10.jpg) et l'autre au sous sol [des vestiges de base balistique](https://i79.servimg.com/u/f79/20/56/36/08/vestig10.jpg))\n3. Combattez le **[Gargoyle](https://i79.servimg.com/u/f79/20/56/36/08/gargoy10.jpg)**\n4. Combattez le **[Quantique](https://i79.servimg.com/u/f79/20/56/36/08/quanti10.jpg)**"},{"name":"Secteur 3 - Cerberus","value":"*BlackBoxes : Mine de Scandium, No Man's Land*\n1. Piratez et défendez le noeud [à la mine de scandium](https://i79.servimg.com/u/f79/20/56/36/08/mine_s10.jpg)\n2. Combattez le **[Cerberus](https://i79.servimg.com/u/f79/20/56/36/08/cerber10.jpg)**","inline":false}],"11":[{"name":"Secteur 1 - Baal","value":"*BlackBoxes : Port ancien, Raffinerie chimique*\n1. Détruisez 4 panneaux [à l'antenne parabolique](https://i79.servimg.com/u/f79/20/56/36/08/antenn10.jpg)\n2. Combattez le **[Baal](https://i79.servimg.com/u/f79/20/56/36/08/ghost-10.jpg)**"},{"name":"Secteur 2 - Gargoyle & Quantique","value":"*BlackBoxes : Vestgies de base balistique, Zone d'essais*\n1. Récupérez 1 intels [aux vestiges de base balistique](https://i79.servimg.com/u/f79/20/56/36/08/vestig10.jpg)\n2. Piratez et défendez le noeud [au camp salamender](https://i79.servimg.com/u/f79/20/56/36/08/camp_s10.jpg)\n3. Combattez le **[Gargoyle](https://i79.servimg.com/u/f79/20/56/36/08/gargoy10.jpg)**\n4. Detruisez 4 panneaux [à la zone d'essais](https://i79.servimg.com/u/f79/20/56/36/08/zone_d10.jpg)\n5. Combattez le **[Quantique](https://i79.servimg.com/u/f79/20/56/36/08/quanti10.jpg)**"},{"name":"Secteur 3 - Cerberus","value":"*BlackBoxes : Atelier de prototypes, Camp Red Phoenix*\n1. Récupérez 2 intels [à l'atelier de prototypes](https://i79.servimg.com/u/f79/20/56/36/08/atelie10.jpg)\n2. Interrogez le soldat [au conduit de lave](https://i79.servimg.com/u/f79/20/56/36/08/condui10.jpg) (Au dessus de l'ascenseur d'accès au ceberus) et récupérez un intel sur l'ordinateur portable à côté\n3. Activez 4 noeuds simultanément [à la mine de scandium](https://i79.servimg.com/u/f79/20/56/36/08/mine_s10.jpg)\n4. Activez un noeud de l'autre côté du pont [au camp Red Phoenix](https://i79.servimg.com/u/f79/20/56/36/08/camp_r11.jpg)\n5. Combattez le **[Cerberus](https://i79.servimg.com/u/f79/20/56/36/08/cerber10.jpg)**","inline":false}],"12":[{"name":"Secteur 1 - Baal","value":"*BlackBoxes : Antenne parabolique, Héliport*\n1. Récupérez 3 intels [à l'héliport](https://i79.servimg.com/u/f79/20/56/36/08/helipo10.jpg)\n2. Activez le noeud [à l'antenne parabolique](https://i79.servimg.com/u/f79/20/56/36/08/antenn10.jpg) (sur le toit de la salle de controle)\n3. Combattez le **[Baal](https://i79.servimg.com/u/f79/20/56/36/08/ghost-10.jpg)**"},{"name":"Secteur 2 - Gargoyle & Quantique","value":"*BlackBoxes : Camp Salamender, Camp Phoenix*\n1. Piratez et defendez le noeud [au camp salamender](https://i79.servimg.com/u/f79/20/56/36/08/camp_s10.jpg)\n2. Récupérez 2 intels [au sanctuaire oublié](https://i79.servimg.com/u/f79/20/56/36/08/sanctu10.jpg)\n3. Récupérez 2 intels [aux vestiges de base balistique](https://i79.servimg.com/u/f79/20/56/36/08/vestig10.jpg)\n4. Interrogez le soldat sur le toit [au camp phoenix](https://i79.servimg.com/u/f79/20/56/36/08/camp_p10.jpg)\n5. Combattez le **[Gargoyle](https://i79.servimg.com/u/f79/20/56/36/08/gargoy10.jpg)**\n6. Combattez le **[Quantique](https://i79.servimg.com/u/f79/20/56/36/08/quanti10.jpg)**"},{"name":"Secteur 3 - Cerberus","value":"*BlackBoxes : Atelier de prototypes, No Man's Land*\n1. Récupérez 2 intels [au camp Red Phoenix](https://i79.servimg.com/u/f79/20/56/36/08/camp_r11.jpg)\n2. Récupérez 2 intels [à la mine de scandium](https://i79.servimg.com/u/f79/20/56/36/08/mine_s10.jpg) (1 en utilisant le drone dans la cave B2)\n3. Detruisez 3 panneaux [à l'atelier de prototypes](https://i79.servimg.com/u/f79/20/56/36/08/atelie10.jpg)\n4. Activez 4 noeuds simultanément [au No Man's Land](https://i79.servimg.com/u/f79/20/56/36/08/no_man10.jpg)\n5. Combattez le **[Cerberus](https://i79.servimg.com/u/f79/20/56/36/08/cerber10.jpg)**","inline":false}],"13":[{"name":"Secteur 1 - Baal","value":"*BlackBoxes : Aucune*\n1. Combattez le **[Baal](https://i79.servimg.com/u/f79/20/56/36/08/ghost-10.jpg)**"},{"name":"Secteur 2 - Gargoyle & Quantique","value":"*BlackBoxes : Camp Salamender, Vestiges de base balistique*\n1. Activez simultanément : \n- 2 noeuds [au sanctuaire oublié](https://i79.servimg.com/u/f79/20/56/36/08/sanctu10.jpg)\n- 2 noeuds [à la zone d'essais](https://i79.servimg.com/u/f79/20/56/36/08/zone_d10.jpg)\n2. Combattez le **[Gargoyle](https://i79.servimg.com/u/f79/20/56/36/08/gargoy10.jpg)**\n3. Piratez et défendez le noeud au sous-sol [des vestiges de base balistique](https://i79.servimg.com/u/f79/20/56/36/08/vestig10.jpg)\n4. Combattez le **[Quantique](https://i79.servimg.com/u/f79/20/56/36/08/quanti10.jpg)**"},{"name":"Secteur 3 - Cerberus","value":"*BlackBoxes : Atelier de prototypes, Conduit de lave*\n1. Récupérez 2 intels [à l'atelier de prototypes](https://i79.servimg.com/u/f79/20/56/36/08/atelie10.jpg)\n2. Récupérez un intel dans [la cave à coté de la mine de scandium](https://i79.servimg.com/u/f79/20/56/36/08/la_cav10.jpg)\n3. Interrogez le soldat à côté de la tour de sniper [au camp Red Phoenix](https://i79.servimg.com/u/f79/20/56/36/08/camp_r11.jpg)\n4. Activez le noeud [au conduit de lave](https://i79.servimg.com/u/f79/20/56/36/08/condui10.jpg)\n5. Combattez le **[Cerberus](https://i79.servimg.com/u/f79/20/56/36/08/cerber10.jpg)**","inline":false}],"14":[{"name":"Secteur 1 - Baal","value":"*BlackBoxes : Héliport, Port ancien*\n1. Detruisez 4 panneaux [au port ancien](https://i79.servimg.com/u/f79/20/56/36/08/port_a10.jpg)\n2. Combattez le **[Baal](https://i79.servimg.com/u/f79/20/56/36/08/ghost-10.jpg)**"},{"name":"Secteur 2 - Gargoyle & Quantique","value":"*BlackBoxes : Sanctuaire oublié, Camp Phoenix*\n1. Piratez et défendez le noeud [au camp phoenix](https://i79.servimg.com/u/f79/20/56/36/08/camp_p10.jpg)\n2. Combattez le **[Gargoyle](https://i79.servimg.com/u/f79/20/56/36/08/gargoy10.jpg)**\n3. Combattez le **[Quantique](https://i79.servimg.com/u/f79/20/56/36/08/quanti10.jpg)**"},{"name":"Secteur 3 - Cerberus","value":"*BlackBoxes : Atelier de prototypes, Mine de Scandium*\n1. (*Facultatif*) Récupérez 2 intels [au camp Red Phoenix](https://i79.servimg.com/u/f79/20/56/36/08/camp_r11.jpg)\n2. (*Facultatif*) Détruisez le drone et récupérez l'intel [à l'atelier de prototypes](https://i79.servimg.com/u/f79/20/56/36/08/atelie10.jpg)\n3. Activez 4 noeuds simultanement [au conduit de lave](https://i79.servimg.com/u/f79/20/56/36/08/condui10.jpg) (Entrez sur le conduit de lave avec le parachute ou sautez par dessus la porte ou ouvrez-la en faisant les étapes *facultatives* précédentes)\n5. Combattez le **[Cerberus](https://i79.servimg.com/u/f79/20/56/36/08/cerber10.jpg)**","inline":false}],"15":[{"name":"Secteur 1 - Baal","value":"*BlackBoxes : Raffinerie chimique, Héliport*\n1. Piratez et defendez le noeud fumant [à l'héliport](https://i79.servimg.com/u/f79/20/56/36/08/helipo10.jpg)\n2. Combattez le **[Baal](https://i79.servimg.com/u/f79/20/56/36/08/ghost-10.jpg)**"},{"name":"Secteur 2 - Gargoyle & Quantique","value":"*BlackBoxes : Zone d'essai, Vestiges de base balistique*\n1. Activez 4 noeuds simultanément [au camp salamender](https://i79.servimg.com/u/f79/20/56/36/08/camp_s10.jpg)\n2. Récupérez 2 intels [au sanctuaire oublié](https://i79.servimg.com/u/f79/20/56/36/08/sanctu10.jpg)\n3. Interrogez le sniper sur le toit du silo [aux vestiges de base balistique](https://i79.servimg.com/u/f79/20/56/36/08/vestig10.jpg)\n4. Activez un noeud au sous-sol [des vestiges de base balistique](https://i79.servimg.com/u/f79/20/56/36/08/vestig10.jpg)\n5. Combattez le **[Gargoyle](https://i79.servimg.com/u/f79/20/56/36/08/gargoy10.jpg)**\n6. Combattez le **[Quantique](https://i79.servimg.com/u/f79/20/56/36/08/quanti10.jpg)**"},{"name":"Secteur 3 - Cerberus","value":"*BlackBoxes : Mine de Scandium, No Man's Land*\n1. Récupérez 2 intels [à la mine de scandium](https://i79.servimg.com/u/f79/20/56/36/08/mine_s10.jpg)\n2. Piratez et défendez le noeud [au camp Red Phoenix](https://i79.servimg.com/u/f79/20/56/36/08/camp_r11.jpg)\n3. Detruisez 3 panneaux [au No Man's Land](https://i79.servimg.com/u/f79/20/56/36/08/no_man10.jpg)\n4. Combattez le **[Cerberus](https://i79.servimg.com/u/f79/20/56/36/08/cerber10.jpg)**","inline":false}],"16":[{"name":"Secteur 1 - Baal","value":"*BlackBoxes : Raffinerie chimique, Héliport*\n1. Detruisez 3 panneaux [à la raffinerie chimique](https://i79.servimg.com/u/f79/20/56/36/08/rafine10.jpg)\n2. Combattez le **[Baal](https://i79.servimg.com/u/f79/20/56/36/08/ghost-10.jpg)**"},{"name":"Secteur 2 - Gargoyle & Quantique","value":"*BlackBoxes : Sanctuaire oublié*\n1. Activez simultanément :\n- 2 noeuds [au camp salamender](https://i79.servimg.com/u/f79/20/56/36/08/camp_s10.jpg)\n- 2 noeuds [au camp phoenix](https://i79.servimg.com/u/f79/20/56/36/08/camp_p10.jpg)\n2. Détruisez 3 panneaux [au sanctuaire oublié](https://i79.servimg.com/u/f79/20/56/36/08/sanctu10.jpg)\n3. Combattez le **[Gargoyle](https://i79.servimg.com/u/f79/20/56/36/08/gargoy10.jpg)**\n4. Combattez le **[Quantique](https://i79.servimg.com/u/f79/20/56/36/08/quanti10.jpg)**"},{"name":"Secteur 3 - Cerberus","value":"*BlackBoxes : Atelier de prototypes, Camp Red Phoenix*\n1. Récupérez 2 intels [à l'atelier de prototypes](https://i79.servimg.com/u/f79/20/56/36/08/atelie10.jpg)\n2. Interrogez le soldat [au conduit de lave](https://i79.servimg.com/u/f79/20/56/36/08/condui10.jpg) (Au dessus de l'ascenseur d'accès au ceberus) et récupérez un intel sur l'ordinateur portable à côté\n3. Activez 4 noeuds simultanément [à la mine de scandium](https://i79.servimg.com/u/f79/20/56/36/08/mine_s10.jpg)\n4. Activez un noeud [au camp Red Phoenix](https://i79.servimg.com/u/f79/20/56/36/08/camp_r11.jpg)\n5. Combattez **[Cerberus](https://i79.servimg.com/u/f79/20/56/36/08/cerber10.jpg)**","inline":false}],"17":[{"name":"Secteur 1 - Baal","value":"*BlackBoxes : Antenne parabolique, Héliport*\n1. Récupérez un intel [au bateau naufragé](https://i79.servimg.com/u/f79/20/56/36/08/battea10.jpg)\n2. Activez le noeud [à l'héliport](https://i79.servimg.com/u/f79/20/56/36/08/helipo10.jpg) (En haut de la tour)\n3. Combattez le **[Baal](https://i79.servimg.com/u/f79/20/56/36/08/ghost-10.jpg)**"},{"name":"Secteur 2 - Gargoyle & Quantique","value":"*BlackBoxes : Camp Salamender, Vestiges de base balistique*\n1. Récupérez 3 intels [au camp salamender](https://i79.servimg.com/u/f79/20/56/36/08/camp_s10.jpg)\n2. Interrogez les jumeaux roux (un [au camp phoenix](https://i79.servimg.com/u/f79/20/56/36/08/camp_p10.jpg) et l'autre au sous sol [des vestiges de base balistique](https://i79.servimg.com/u/f79/20/56/36/08/vestig10.jpg))\n3. Combattez le **[Gargoyle](https://i79.servimg.com/u/f79/20/56/36/08/gargoy10.jpg)**\n4. Combattez le **[Quantique](https://i79.servimg.com/u/f79/20/56/36/08/quanti10.jpg)**"},{"name":"Secteur 3 - Cerberus","value":"*BlackBoxes : Aucune*\n1. Combattez le **[Cerberus](https://i79.servimg.com/u/f79/20/56/36/08/cerber10.jpg)**","inline":false}],"18":[{"name":"Secteur 1 - Baal","value":"*BlackBoxes : Antenne Parabolique, Pipeline chimique*\n1. Récupérez un intel [à la cabane du pêcheur](https://i79.servimg.com/u/f79/20/56/36/08/cabane10.jpg)\n2. Activez un noeud [au pipeline chimique](https://i79.servimg.com/u/f79/20/56/36/08/pipeli10.jpg)\n3. Combattez le **[Baal](https://i79.servimg.com/u/f79/20/56/36/08/ghost-10.jpg)**"},{"name":"Secteur 2 - Gargoyle & Quantique","value":"*BlackBoxes : Camp Phoenix, Vestiges de base balistique*\n1. Récupérez 2 intels [au camp salamender](https://i79.servimg.com/u/f79/20/56/36/08/camp_s10.jpg)\n2. Interrogez le sniper [au camp phoenix](https://i79.servimg.com/u/f79/20/56/36/08/camp_p10.jpg)\n3. Combattez le **[Gargoyle](https://i79.servimg.com/u/f79/20/56/36/08/gargoy10.jpg)**\n4. Activez 4 noeuds simultanément [aux vestiges de base balistique](https://i79.servimg.com/u/f79/20/56/36/08/vestig10.jpg)\n5. Combattez le **[Quantique](https://i79.servimg.com/u/f79/20/56/36/08/quanti10.jpg)**"},{"name":"Secteur 3 - Cerberus","value":"*BlackBoxes : Atelier de prototypes, Conduit de lave*\n1. Récupérez 2 intels [à l'atelier de prototypes](https://i79.servimg.com/u/f79/20/56/36/08/atelie10.jpg)\n2. Récupérez un intel dans [la cave à coté de la mine de scandium](https://i79.servimg.com/u/f79/20/56/36/08/la_cav10.jpg)\n3. Interrogez le soldat au visage brulé [au camp Red Phoenix](https://i79.servimg.com/u/f79/20/56/36/08/camp_r11.jpg)\n4. Activez le noeud [au conduit de lave](https://i79.servimg.com/u/f79/20/56/36/08/condui10.jpg)\n5. Combattez le **[Cerberus](https://i79.servimg.com/u/f79/20/56/36/08/cerber10.jpg)**","inline":false}],"19":[{"name":"Secteur 1 - Baal","value":"*BlackBoxes : Héliport*\n1. Activez 4 noeuds simultanément [au port ancien](https://i79.servimg.com/u/f79/20/56/36/08/port_a10.jpg)\n2. Combattez le **[Baal](https://i79.servimg.com/u/f79/20/56/36/08/ghost-10.jpg)**"},{"name":"Secteur 2 - Gargoyle & Quantique","value":"*BlackBoxes : Camp Salamender, Camp Phoenix*\n1. Piratez et defendez le noeud [au camp salamender](https://i79.servimg.com/u/f79/20/56/36/08/camp_s10.jpg)\n2. Récupérez 2 intels [au sanctuaire oublié](https://i79.servimg.com/u/f79/20/56/36/08/sanctu10.jpg)\n3. Récupérez 1 intel (Rapport Medical) [aux vestiges de base balistique](https://i79.servimg.com/u/f79/20/56/36/08/vestig10.jpg)\n4. Interrogez le soldat sur le toit [au camp phoenix](https://i79.servimg.com/u/f79/20/56/36/08/camp_p10.jpg)\n5. Combattez le **[Gargoyle](https://i79.servimg.com/u/f79/20/56/36/08/gargoy10.jpg)**\n6. Combattez le **[Quantique](https://i79.servimg.com/u/f79/20/56/36/08/quanti10.jpg)**"},{"name":"Secteur 3 - Cerberus","value":"*BlackBoxes : Atelier de prototypes, No Man's Land*\n1. Récupérez 2 intels [au camp Red Phoenix](https://i79.servimg.com/u/f79/20/56/36/08/camp_r11.jpg)\n2. Récupérez 2 intels [à la mine de scandium](https://i79.servimg.com/u/f79/20/56/36/08/mine_s10.jpg)\n3. Détruisez 3 panneaux [à l'atelier de prototypes](https://i79.servimg.com/u/f79/20/56/36/08/atelie10.jpg)\n4. Activez 4 noeuds simultanément [au No Man's Land](https://i79.servimg.com/u/f79/20/56/36/08/no_man10.jpg)\n5. Combattez le **[Cerberus](https://i79.servimg.com/u/f79/20/56/36/08/cerber10.jpg)**","inline":false}],"20":[{"name":"Secteur 1 - Baal","value":"*BlackBoxes : Port Ancien, Rafinerie Chimique*\n1. Détruisez 4 panneaux [à l'antenne parabolique](https://i79.servimg.com/u/f79/20/56/36/08/antenn10.jpg)\n2. Combattez le **[Baal](https://i79.servimg.com/u/f79/20/56/36/08/ghost-10.jpg)**"},{"name":"Secteur 2 - Gargoyle & Quantique","value":"*BlackBoxes : Camp Salamandre, Sanctuaire oublié*\n1. Détruisez 4 panneaux [au camp salamender](https://i79.servimg.com/u/f79/20/56/36/08/camp_s10.jpg) (3 dans le camp et 1 au checkpoint plus haut sur la route)\n2. Récupérez 3 intels [à la zone d'essais](https://i79.servimg.com/u/f79/20/56/36/08/zone_d10.jpg)\n3. Interrogez le soldat fumeur [au sanctuaire oublié](https://i79.servimg.com/u/f79/20/56/36/08/sanctu10.jpg)\n4. Combattez le **[Gargoyle](https://i79.servimg.com/u/f79/20/56/36/08/gargoy10.jpg)**\n5. Combattez le **[Quantique](https://i79.servimg.com/u/f79/20/56/36/08/quanti10.jpg)**"},{"name":"Secteur 3 - Cerberus","value":"*BlackBoxes : No Man's Land, Mine de scandium*\n1. Récupérez 2 intels [à la mine de scandium](https://i79.servimg.com/u/f79/20/56/36/08/mine_s10.jpg)\n2. Piratez et défendez le noeud [au camp Red Phoenix](https://i79.servimg.com/u/f79/20/56/36/08/camp_r11.jpg)\n3. Detruisez 3 panneaux [au No Man's Land](https://i79.servimg.com/u/f79/20/56/36/08/no_man10.jpg)\n4. Combattez le **[Cerberus](https://i79.servimg.com/u/f79/20/56/36/08/cerber10.jpg)**","inline":false}]};
+
+    const MODIFIERS = {"0":"Regain Limité, Assaut Nocturne, Rechargement Réaliste","1":"Tir Allié, Crève-Coeur, Jongleur","2":"Plaies Profondes, Dévolution, Spécialiste","3":"Crève-Coeur, Assaut Nocturne, Rechargement Réaliste","4":"Plaies Profondes, Dévolution, Jongleur","5":"Tir Allié, Regain Limité, Spécialiste","6":"Plaies Profondes, Tir Allié, Rechargement Réaliste","7":"Jongleur, Regain Limité, Assaut Nocturne","8":"Dévolution, Crève-Coeur, Spécialiste"};
+
+    const START_DATE = new Date(2019, 10, 19);
+    const MS_PER_WEEK = 7 * 24 * 60 * 60 * 1000;
+
+    const dateInput = document.getElementById('dateInput');
+    const cards = document.getElementById('cards');
+    const emptyMessage = document.getElementById('emptyMessage');
+
+    function startOfLocalDay(date) {
+      return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    }
+
+    function todayLocal() {
+      return startOfLocalDay(new Date());
+    }
+
+    function formatDateInput(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return year + '-' + month + '-' + day;
+    }
+
+    function parseDateInput(value) {
+      const parts = value.split('-').map(Number);
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    }
+
+    function positiveModulo(value, divisor) {
+      return ((value % divisor) + divisor) % divisor;
+    }
+
+    function getWeekNumber(date) {
+      const selected = startOfLocalDay(date);
+      if (selected < START_DATE) return null;
+      const selectedUtc = Date.UTC(selected.getFullYear(), selected.getMonth(), selected.getDate());
+      const startUtc = Date.UTC(START_DATE.getFullYear(), START_DATE.getMonth(), START_DATE.getDate());
+      return Math.floor((selectedUtc - startUtc) / MS_PER_WEEK);
+    }
+
+    function getIntel(date) {
+      const weekNumber = getWeekNumber(date);
+      if (weekNumber === null) return null;
+
+      const regularIndex = positiveModulo(weekNumber - 1, 21);
+      const criticalIndex = positiveModulo(weekNumber, 21);
+      const modifierIndex = positiveModulo(weekNumber, 9);
+
+      return {
+        regular: DATA[regularIndex],
+        critical: DATA[criticalIndex],
+        modifier: MODIFIERS[String(modifierIndex)]
+      };
+    }
+
+    function appendInlineMarkdown(container, text) {
+      const pattern = /\*\*\[([^\]]+)\]\(([^)]+)\)\*\*|\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*|\*([^*]+)\*/g;
+      let lastIndex = 0;
+      let match;
+
+      while ((match = pattern.exec(text)) !== null) {
+        if (match.index > lastIndex) {
+          container.append(document.createTextNode(text.slice(lastIndex, match.index)));
+        }
+
+        if (match[1] !== undefined) {
+          const strong = document.createElement('strong');
+          const link = document.createElement('a');
+          const url = match[2].trim();
+          if (/^https?:\/\//i.test(url)) {
+            link.href = url;
+          } else {
+            link.href = '#';
+            link.setAttribute('aria-disabled', 'true');
+          }
+          link.textContent = match[1];
+          strong.append(link);
+          container.append(strong);
+        } else if (match[3] !== undefined) {
+          const link = document.createElement('a');
+          const url = match[4].trim();
+          if (/^https?:\/\//i.test(url)) {
+            link.href = url;
+          } else {
+            link.href = '#';
+            link.setAttribute('aria-disabled', 'true');
+          }
+          link.textContent = match[3];
+          container.append(link);
+        } else if (match[5] !== undefined) {
+          const strong = document.createElement('strong');
+          strong.textContent = match[5];
+          container.append(strong);
+        } else if (match[6] !== undefined) {
+          const emphasis = document.createElement('em');
+          emphasis.textContent = match[6];
+          container.append(emphasis);
+        }
+
+        lastIndex = pattern.lastIndex;
+      }
+
+      if (lastIndex < text.length) {
+        container.append(document.createTextNode(text.slice(lastIndex)));
+      }
+    }
+
+    function renderMarkdown(container, markdown) {
+      container.className = 'field-content';
+      container.replaceChildren();
+
+      let orderedList = null;
+      let unorderedList = null;
+      let lastOrderedItem = null;
+
+      function closeLists() {
+        orderedList = null;
+        unorderedList = null;
+        lastOrderedItem = null;
+      }
+
+      String(markdown).split('\n').forEach(rawLine => {
+        const line = rawLine.trim();
+        if (!line) return;
+
+        const numbered = line.match(/^(\d+)\.\s*(.+)$/);
+        if (numbered) {
+          unorderedList = null;
+          if (!orderedList) {
+            orderedList = document.createElement('ol');
+            container.append(orderedList);
+          }
+          const item = document.createElement('li');
+          appendInlineMarkdown(item, numbered[2]);
+          orderedList.append(item);
+          lastOrderedItem = item;
+          return;
+        }
+
+        const bullet = line.match(/^[-+]\s*(.+)$/);
+        if (bullet) {
+          if (orderedList && lastOrderedItem) {
+            if (!unorderedList || unorderedList.parentElement !== lastOrderedItem) {
+              unorderedList = document.createElement('ul');
+              lastOrderedItem.append(unorderedList);
+            }
+          } else if (!unorderedList) {
+            unorderedList = document.createElement('ul');
+            container.append(unorderedList);
+          }
+          const item = document.createElement('li');
+          appendInlineMarkdown(item, bullet[1]);
+          unorderedList.append(item);
+          return;
+        }
+
+        closeLists();
+        const paragraph = document.createElement('p');
+        const wholeEmphasis = line.match(/^\*([^*]+)\*$/);
+        if (wholeEmphasis) {
+          const emphasis = document.createElement('em');
+          emphasis.textContent = wholeEmphasis[1];
+          paragraph.append(emphasis);
+        } else {
+          appendInlineMarkdown(paragraph, line);
+        }
+        container.append(paragraph);
+      });
+    }
+
+    function renderFields(container, fields) {
+      container.replaceChildren();
+      fields.forEach(field => {
+        const element = document.createElement('section');
+        element.className = 'field';
+
+        const title = document.createElement('h3');
+        title.textContent = field.name;
+
+        const content = document.createElement('div');
+        renderMarkdown(content, field.value);
+
+        element.append(title, content);
+        container.appendChild(element);
+      });
+    }
+
+    function render() {
+      const date = parseDateInput(dateInput.value);
+
+      if (date < START_DATE) {
+        cards.hidden = true;
+        emptyMessage.hidden = false;
+        emptyMessage.textContent = 'Aucun intel disponible avant le 19 novembre 2019.';
+        return;
+      }
+
+      const intel = getIntel(date);
+      if (!intel) {
+        cards.hidden = true;
+        emptyMessage.hidden = false;
+        emptyMessage.textContent = 'Impossible de charger les intel pour cette date.';
+        return;
+      }
+
+      emptyMessage.hidden = true;
+      cards.hidden = false;
+
+      renderFields(document.getElementById('normalFields'), intel.regular);
+      renderFields(document.getElementById('criticalFields'), intel.critical);
+
+      const modifierElement = document.getElementById('modifier');
+      modifierElement.textContent = 'Modificateur : ' + intel.modifier;
+    }
+
+    function setDate(date) {
+      const safeDate = startOfLocalDay(date);
+      dateInput.value = formatDateInput(safeDate);
+      render();
+    }
+
+    dateInput.addEventListener('change', () => {
+      if (dateInput.value) render();
+    });
+
+
+    document.getElementById('previousWeek').addEventListener('click', () => {
+      const date = parseDateInput(dateInput.value);
+      date.setDate(date.getDate() - 7);
+      setDate(date);
+    });
+
+    document.getElementById('nextWeek').addEventListener('click', () => {
+      const date = parseDateInput(dateInput.value);
+      date.setDate(date.getDate() + 7);
+      setDate(date);
+    });
+
+    document.getElementById('todayButton').addEventListener('click', () => {
+      setDate(todayLocal());
+    });
+
+    setDate(todayLocal());
+  </script>
+</body>
+</html>
